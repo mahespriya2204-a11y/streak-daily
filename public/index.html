@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Streak Daily</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ─── AUTH SCREEN ─────────────────────────────────────── -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-box">
+      <div class="auth-logo">STREAK <span>DAILY</span></div>
+      <p class="auth-sub">Track your habits, health, career and daily reminders.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="showAuth('login')">Login</button>
+        <button class="auth-tab" onclick="showAuth('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@email.com" />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" />
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <button class="auth-btn" onclick="login()">Login</button>
+        <p class="auth-switch">Don't have an account? <a href="#" onclick="showAuth('register')">Register here</a></p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" style="display:none;">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your name" />
+        </div>
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@email.com" />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Minimum 6 characters" />
+        </div>
+        <div class="auth-error" id="regError"></div>
+        <button class="auth-btn" onclick="register()">Create Account</button>
+        <p class="auth-switch">Already have an account? <a href="#" onclick="showAuth('login')">Login here</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN APP ─────────────────────────────────────────── -->
+  <div id="mainApp" class="app" style="display:none;">
+
+    <div class="header">
+      <div class="logo">STREAK <span>DAILY</span></div>
+      <div class="header-right">
+        <div class="date-tag" id="dateTag"></div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="welcome-bar" id="welcomeBar"></div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('habits')">🔥 Habits</button>
+      <button class="tab" onclick="switchTab('health')">💪 Health</button>
+      <button class="tab" onclick="switchTab('career')">🚀 Career</button>
+      <button class="tab" onclick="switchTab('reminder')">⏰ Reminders</button>
+    </div>
+
+    <!-- ─── HABITS TAB ───────────────────────────────────────── -->
+    <div class="section active" id="tab-habits">
+
+      <div class="motivate-banner">
+        <div class="fire-icon">🔥</div>
+        <div>
+          <div class="quote-text" id="quoteText">One missed day can break a habit. Stay consistent!</div>
+          <div class="quote-sub" id="quoteSub">Don't break the chain. You got this.</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num red" id="statDone">0</div>
+          <div class="stat-label">Done Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Total Habits</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num red" id="statBest">0</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="section-label">Today's Progress</span>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+        <div class="pbar-bg">
+          <div class="pbar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="section-label mb">Your Habits</div>
+      <div class="loading" id="habitsLoading">Loading habits...</div>
+      <div class="habits-list" id="habitsList"></div>
+
+      <div class="add-row">
+        <input class="add-input" id="addHabitInput" placeholder="Add a new habit (e.g. Exercise 30 minutes)" maxlength="60" />
+        <select class="emoji-select" id="habitEmoji">
+          <option>💪</option><option>📚</option><option>💧</option><option>🧘</option>
+          <option>🏃</option><option>🍎</option><option>😴</option><option>⭐</option>
+          <option>✍️</option><option>🎯</option><option>🌱</option><option>💡</option>
+        </select>
+        <button class="add-btn" onclick="addHabit()">+ Add</button>
+      </div>
+
+      <button class="motivate-btn" onclick="refreshQuote()">Get Motivation ↗</button>
+    </div>
+
+    <!-- ─── HEALTH TAB ───────────────────────────────────────── -->
+    <div class="section" id="tab-health">
+
+      <div class="tip-box">
+        Track your body daily. Small improvements add up to big results over time.
+      </div>
+
+      <!-- Mood Check-in -->
+      <div class="section-label mb">Today's Mood</div>
+      <div class="mood-row">
+        <button class="mood-btn" data-mood="😞" onclick="setMood(this)">😞</button>
+        <button class="mood-btn" data-mood="😐" onclick="setMood(this)">😐</button>
+        <button class="mood-btn" data-mood="🙂" onclick="setMood(this)">🙂</button>
+        <button class="mood-btn" data-mood="😄" onclick="setMood(this)">😄</button>
+        <button class="mood-btn" data-mood="🤩" onclick="setMood(this)">🤩</button>
+      </div>
+      <div class="mood-label" id="moodLabel">How are you feeling today?</div>
+
+      <!-- Water Intake -->
+      <div class="section-label mb">Water Intake</div>
+      <div class="health-card">
+        <div class="hc-label">Glasses of Water</div>
+        <div class="hc-val" id="waterVal">0</div>
+        <div class="hc-unit">/ 8 glasses daily target</div>
+        <div class="hc-bar-bg">
+          <div class="hc-bar-fill" id="waterBar" style="width:0%"></div>
+        </div>
+        <div class="hc-actions">
+          <button class="hc-btn red" onclick="updateWater(1)">+ 1 Glass</button>
+          <button class="hc-btn red" onclick="updateWater(2)">+ 2 Glasses</button>
+          <button class="hc-btn" onclick="updateWater(-1)">− 1</button>
+        </div>
+      </div>
+
+      <!-- Sleep Tracker -->
+      <div class="section-label mb">Sleep Tracker</div>
+      <div class="health-card">
+        <div class="sleep-row">
+          <div class="field-group">
+            <label>Bedtime</label>
+            <input type="time" id="sleepStart" value="22:30" onchange="updateSleep()" />
+          </div>
+          <div class="field-group">
+            <label>Wake Up Time</label>
+            <input type="time" id="sleepEnd" value="06:30" onchange="updateSleep()" />
+          </div>
+        </div>
+        <div class="sleep-result-row">
+          <span class="sleep-label">Sleep Duration:</span>
+          <span class="sleep-val" id="sleepResult">8h 0m</span>
+        </div>
+        <div class="sleep-tip" id="sleepTip">Great sleep! Your body recovers and grows stronger.</div>
+      </div>
+
+      <!-- BMI Calculator -->
+      <div class="section-label mb">BMI Calculator</div>
+      <div class="health-card">
+        <div class="bmi-row">
+          <div class="field-group">
+            <label>Weight (kg)</label>
+            <input type="number" id="bmiWeight" placeholder="e.g. 65" min="20" max="250" onchange="updateBMI()" />
+          </div>
+          <div class="field-group">
+            <label>Height (cm)</label>
+            <input type="number" id="bmiHeight" placeholder="e.g. 170" min="100" max="250" onchange="updateBMI()" />
+          </div>
+        </div>
+        <div class="bmi-result-row">
+          <span class="bmi-label-text">Your BMI:</span>
+          <span class="bmi-val" id="bmiResult">—</span>
+        </div>
+        <div class="bmi-tip" id="bmiTip"></div>
+      </div>
+    </div>
+
+    <!-- ─── CAREER TAB ───────────────────────────────────────── -->
+    <div class="section" id="tab-career">
+
+      <div class="tip-box">
+        Career growth is a daily habit. Learn a little every day and opportunities will come to you.
+      </div>
+
+      <!-- Skill Focus Areas -->
+      <div class="section-label mb">Learning Focus Areas</div>
+      <div class="skill-chips" id="skillChips">
+        <div class="skill-chip active" onclick="toggleSkill(this)">Coding</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Communication</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Leadership</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Finance</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Marketing</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Design</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Data / AI</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Sales</div>
+        <div class="skill-chip" onclick="toggleSkill(this)">Project Management</div>
+      </div>
+
+      <!-- Career Goals -->
+      <div class="section-label mb">Career Goals</div>
+      <div class="loading" id="goalsLoading" style="display:none;">Loading goals...</div>
+      <div id="goalsList"></div>
+
+      <div class="add-row" style="margin-bottom:.75rem;">
+        <input class="add-input" id="goalInput" placeholder="Add a career goal..." maxlength="80" />
+        <select class="emoji-select" id="goalType">
+          <option value="green">Short</option>
+          <option value="amber">Mid</option>
+          <option value="blue">Long</option>
+        </select>
+      </div>
+      <button class="add-btn" style="width:100%;margin-bottom:1.25rem;" onclick="addGoal()">+ Add Goal</button>
+
+      <!-- Daily Career Tip -->
+      <div class="section-label mb">Daily Career Tip</div>
+      <div class="tip-box clickable" id="careerTip" onclick="nextTip()">
+        Study for 30 minutes every day — the compound effect is real. (Tap to refresh)
+      </div>
+    </div>
+
+    <!-- ─── REMINDER TAB ─────────────────────────────────────── -->
+    <div class="section" id="tab-reminder">
+
+      <div class="tip-box">
+        Set reminders so your brain can focus on what matters. Let the app handle the scheduling.
+      </div>
+
+      <div class="section-label mb">Upcoming Reminders</div>
+      <div class="loading" id="remindersLoading" style="display:none;">Loading reminders...</div>
+      <div id="reminderList"></div>
+
+      <!-- Add Reminder Form -->
+      <div class="section-label mb" style="margin-top:1.25rem;">Add a Reminder</div>
+      <div class="reminder-form">
+        <div class="field-group">
+          <label>Reminder Title</label>
+          <input type="text" id="rTitle" placeholder="e.g. Drink a glass of water" maxlength="50" />
+        </div>
+        <div class="add-row">
+          <div class="field-group" style="flex:1;">
+            <label>Time</label>
+            <input type="time" id="rTime" value="09:00" />
+          </div>
+          <div class="field-group" style="flex:1;">
+            <label>Category</label>
+            <select id="rCat">
+              <option value="💧">💧 Water</option>
+              <option value="💊">💊 Medicine</option>
+              <option value="🧘">🧘 Meditation</option>
+              <option value="🏃">🏃 Exercise</option>
+              <option value="📚">📚 Study</option>
+              <option value="👨‍👩‍👧">👨‍👩‍👧 Family</option>
+              <option value="💼">💼 Work</option>
+              <option value="🍎">🍎 Nutrition</option>
+              <option value="⭐">⭐ Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="add-btn" style="width:100%;" onclick="addReminder()">Set Reminder</button>
+      </div>
+    </div>
+
+  </div><!-- end mainApp -->
+
+  <script src="app.js"></script>
+</body>
+</html>
